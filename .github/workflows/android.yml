@@ -48,18 +48,24 @@ jobs:
             echo "::warning::UPLOAD_KEYSTORE_BASE64 secret is empty, release bundle will be unsigned"
           fi
 
-      - name: Build
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: upload
-        run: ./gradlew --no-daemon assembleDebug bundleRelease -PversionCode=${{ github.run_number }}
+      - name: Build debug APK
+        run: ./gradlew --no-daemon assembleDebug -PversionCode=${{ github.run_number }}
 
       - name: Save debug APK (install on phone for testing)
         uses: actions/upload-artifact@v4
         with:
           name: task-diary-debug-${{ github.run_number }}
           path: app/build/outputs/apk/debug/*.apk
+
+      - name: Build release bundle
+        env:
+          RAW_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: upload
+        run: |
+          # Ignore spaces or line breaks that may sneak in when pasting the secret
+          export KEYSTORE_PASSWORD="$(printf '%s' "$RAW_PASSWORD" | tr -d '[:space:]')"
+          export KEY_PASSWORD="$KEYSTORE_PASSWORD"
+          ./gradlew --no-daemon bundleRelease -PversionCode=${{ github.run_number }}
 
       - name: Save release bundle (for Google Play)
         uses: actions/upload-artifact@v4
