@@ -10,7 +10,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -56,6 +56,17 @@ jobs:
         with:
           name: task-diary-debug-${{ github.run_number }}
           path: app/build/outputs/apk/debug/*.apk
+
+      - name: Publish test APK as a GitHub release (easy download on a phone)
+        if: ${{ github.ref_name == github.event.repository.default_branch }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk task-diary.apk
+          gh release create "test-${{ github.run_number }}" task-diary.apk \
+            --title "Тестова версія ${{ github.run_number }}" \
+            --notes "Завантаж task-diary.apk на Android-телефон і встанови." \
+            --target "${{ github.sha }}" --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       - name: Build release bundle
         env:
