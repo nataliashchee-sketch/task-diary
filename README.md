@@ -9,3 +9,5 @@ bundle on every push.
 
 Secrets used by the workflow: `GOOGLE_SERVICES_JSON`, `UPLOAD_KEYSTORE_BASE64`,
 `UPLOAD_KEYSTORE_PASSWORD`, `PLAY_SERVICE_ACCOUNT_JSON`.
+
+Release bundles are signed with the upload key (alias `upload`) from the secrets above.
